@@ -1,0 +1,40 @@
+{
+  "name": "com.nianticspatial.nsdk.metaquest",
+  "displayName": "Niantic Spatial SDK Meta Plugin",
+  "version": "4.0.0-b2-26022000",
+  "unity": "6000.0",
+  "description": "Niantic Spatial SDK adapter for Meta devices",
+  "keywords": [
+    "meta",
+    "ar",
+    "augmented",
+    "xr",
+    "reality",
+    "niantic spatial"
+  ],
+  "dependencies": {
+    "com.unity.xr.management": "4.4.0",
+    "com.unity.xr.openxr": "1.14.0",
+    "com.unity.xr.meta-openxr": "2.1.0",
+    "com.meta.xr.mrutilitykit": "83.0.1",
+    "com.nianticspatial.nsdk": "4.0.0-b1",
+    "com.unity.xr.arfoundation": "6.1.0",
+    "com.unity.inputsystem": "1.6.3"
+  },
+  "author": {
+    "name": "Niantic Spatial",
+    "email": "support@nianticspatial.com",
+    "url": "https://www.nianticspatial.com/"
+  },
+  "documentationUrl": "https://www.nianticspatial.com/docs/",
+  "changelogUrl": "https://lightship.dev/docs/ardk/release_notes/release3.0/",
+  "licensesUrl": "https://lightship.dev/legal/terms",
+  "repository": {},
+  "samples": [
+    {
+      "displayName": "Samples",
+      "description": "Contains sample scenes that demonstrate how to use NSDK features on a Meta Quest device.",
+      "path": "Samples~/Samples"
+    }
+  ]
+}
