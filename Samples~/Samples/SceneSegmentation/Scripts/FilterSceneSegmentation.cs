@@ -1,19 +1,19 @@
-// Copyright 2022-2026 Niantic Spatial.using System.Linq;
+// Copyright 2022-2026 Niantic Spatial.
 
 using System.Linq;
-using NianticSpatial.NSDK.AR.Semantics;
+using NianticSpatial.NSDK.AR.SceneSegmentation;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 {
-    public class FilterSemantics : MonoBehaviour
+    public class FilterSceneSegmentation : MonoBehaviour
     {
         [SerializeField]
-        private ARSemanticSegmentationManager _semanticSegmentationManager;
+        private ARSceneSegmentationManager _sceneSegmentationManager;
 
         [SerializeField]
-        private NsdkSemanticsOverlay _semanticsOverlay;
+        private NsdkSceneSegmentationOverlay _sceneSegmentationOverlay;
 
         [SerializeField]
         private Dropdown _channelDropdown;
@@ -23,30 +23,30 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 
         private void OnEnable()
         {
-            _semanticSegmentationManager.MetadataInitialized += OnMetadataInitialized;
+            _sceneSegmentationManager.MetadataInitialized += OnMetadataInitialized;
             _channelDropdown.onValueChanged.AddListener(OnChannelDropdownValueChanged);
         }
 
         private void OnDisable()
         {
-            _semanticSegmentationManager.MetadataInitialized -= OnMetadataInitialized;
+            _sceneSegmentationManager.MetadataInitialized -= OnMetadataInitialized;
             _channelDropdown.onValueChanged.RemoveListener(OnChannelDropdownValueChanged);
         }
 
         private void OnChannelDropdownValueChanged(int val)
         {
-            _semanticsOverlay.SetChannel(val);
+            _sceneSegmentationOverlay.SetChannel(val);
         }
 
-        private void OnMetadataInitialized(ARSemanticSegmentationModelEventArgs obj)
+        private void OnMetadataInitialized(ARSceneSegmentationModelEventArgs obj)
         {
             // Initialize the channel names in the dropdown menu.
-            var channels = _semanticSegmentationManager.Channels;
+            var channels = _sceneSegmentationManager.Channels;
             // Convert channels to strings for UI display
-            var channelNames = channels.Select(ARSemanticSegmentationManager.GetChannelNameFromEnum).ToList();
+            var channelNames = channels.Select(ARSceneSegmentationManager.GetChannelNameFromEnum).ToList();
 
             // Set the default channel.
-            _semanticsOverlay.SetChannel(DefaultChannel);
+            _sceneSegmentationOverlay.SetChannel(DefaultChannel);
 
             if (_channelDropdown is not null)
             {
