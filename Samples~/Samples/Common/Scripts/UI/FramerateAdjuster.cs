@@ -2,9 +2,8 @@
 
 using System;
 using NianticSpatial.NSDK.AR.Meshing;
-using NianticSpatial.NSDK.AR.ObjectDetection;
 using NianticSpatial.NSDK.AR.Occlusion;
-using NianticSpatial.NSDK.AR.Semantics;
+using NianticSpatial.NSDK.AR.SceneSegmentation;
 using NianticSpatial.NSDK.AR.Subsystems.Occlusion;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,9 +16,8 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
     {
         private const string DisplayFormat = "{0} Target Framerate: {1}";
         private const string DepthLabel = "Depth";
-        private const string SemanticsLabel = "Semantics";
+        private const string SceneSegmentationLabel = "SceneSegmentation";
         private const string MeshingLabel = "Meshing";
-        private const string ObjectDetectionLabel = "ObjectDetection";
 
         [SerializeField]
         private GameObject _framerateSliderCanvasObject;
@@ -34,9 +32,9 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
         [SerializeField]
         private Text _depthFpsText;
 
-        [Header("Semantic Segmentation")]
+        [Header("Scene Segmentation")]
         [SerializeField]
-        private ARSemanticSegmentationManager _segmentationManager;
+        private ARSceneSegmentationManager _segmentationManager;
 
         [SerializeField]
         private Slider _segmentationFramerateSlider;
@@ -53,16 +51,6 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 
         [SerializeField]
         private Text _meshingFpsText;
-
-        [Header("Object Detection")]
-        [SerializeField]
-        private ARObjectDetectionManager _objectDetectionManager;
-
-        [SerializeField]
-        private Slider _objectDetectionFramerateSlider;
-
-        [SerializeField]
-        private Text _objectDetectionFpsText;
 
         private bool _isUsingNsdkDepth;
 
@@ -101,12 +89,12 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
                 {
                     _segmentationFramerateSlider.value = _segmentationManager.TargetFrameRate;
                     _segmentationFpsText.text =
-                        string.Format(DisplayFormat, SemanticsLabel, _segmentationManager.TargetFrameRate);
+                        string.Format(DisplayFormat, SceneSegmentationLabel, _segmentationManager.TargetFrameRate);
 
                     _segmentationFramerateSlider.onValueChanged.AddListener
                     (
                         value =>
-                        OnSliderValueChange(SemanticsLabel, value)
+                        OnSliderValueChange(SceneSegmentationLabel, value)
                     );
                 }
                 else
@@ -132,27 +120,6 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
                 else
                 {
                     Debug.LogWarning("Meshing extension is null: cannot adjust meshing framerate");
-                }
-            }
-
-            if (_objectDetectionFramerateSlider)
-            {
-                _objectDetectionFramerateSlider.transform.parent.gameObject.SetActive(
-                    _objectDetectionManager is not null);
-                if (_objectDetectionManager is not null)
-                {
-                    _objectDetectionFramerateSlider.value = _objectDetectionManager.TargetFrameRate;
-                    _objectDetectionFpsText.text =
-                        string.Format(DisplayFormat, ObjectDetectionLabel, _objectDetectionManager.TargetFrameRate);
-
-                    _objectDetectionFramerateSlider.onValueChanged.AddListener
-                    (
-                        value => OnSliderValueChange(ObjectDetectionLabel, value)
-                    );
-                }
-                else
-                {
-                    Debug.LogWarning("Object detection manager is null: cannot adjust object detection framerate");
                 }
             }
         }
@@ -182,10 +149,10 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
                     }
                     break;
 
-                case SemanticsLabel:
+                case SceneSegmentationLabel:
                     _segmentationManager.TargetFrameRate = (uint)value;
                     _segmentationFpsText.text =
-                        string.Format(DisplayFormat, SemanticsLabel, _segmentationManager.TargetFrameRate);
+                        string.Format(DisplayFormat, SceneSegmentationLabel, _segmentationManager.TargetFrameRate);
                     break;
 
                 case MeshingLabel:
@@ -199,12 +166,6 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
                         string.Format(DisplayFormat, MeshingLabel, _meshingExtension.TargetFrameRate);
 
                     _meshingFramerateSlider.value = _meshingExtension.TargetFrameRate;
-                    break;
-
-                case ObjectDetectionLabel:
-                    _objectDetectionManager.TargetFrameRate = (uint)value;
-                    _objectDetectionFpsText.text =
-                        string.Format(DisplayFormat, ObjectDetectionLabel, _objectDetectionManager.TargetFrameRate);
                     break;
 
                 default:

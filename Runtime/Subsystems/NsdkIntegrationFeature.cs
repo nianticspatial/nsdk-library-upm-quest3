@@ -105,24 +105,18 @@ namespace NianticSpatial.Nsdk.MetaQuest
             NsdkUnityContext.Initialize(usePlatformDepth, settings.TestSettings.DisableTelemetry);
 
             // Substitute the semantics subsystem
-            if (settings.UseNsdkSemanticSegmentation)
+            if (settings.UseNsdkSceneSegmentation)
             {
-                SubstituteSubsystem<XRSemanticsSubsystem, XRSemanticsSubsystemDescriptor>(SemanticsSubsystemDescriptors,
-                    "Nsdk-Semantics");
+                SubstituteSubsystem<XRSceneSegmentationSubsystem, XRSceneSegmentationSubsystemDescriptor>(SceneSegmentationSubsystemDescriptors,
+                    "Nsdk-SceneSegmentation");
             }
 
-            // Substitute the object detection subsystem
-            if (settings.UseNsdkObjectDetection)
-            {
-                SubstituteSubsystem<XRObjectDetectionSubsystem, XRObjectDetectionSubsystemDescriptor>
-                    (ObjectDetectionSubsystemDescriptors, "Nsdk-ObjectDetection");
-            }
 
             // Create NSDK Persistent Anchor subsystem
-            if (settings.UseNsdkPersistentAnchor)
+            if (settings.UseNsdkVps2)
             {
-                SubstituteSubsystem<XRPersistentAnchorSubsystem, XRPersistentAnchorSubsystemDescriptor>
-                    (PersistentAnchorSubsystemDescriptors, "Nsdk-PersistentAnchor");
+                SubstituteSubsystem<XRVps2Subsystem, XRVps2SubsystemDescriptor>
+                    (Vps2SubsystemDescriptors, "NSDK-VPS2");
             }
 
             // Substitute the meshing subsystem
@@ -137,6 +131,16 @@ namespace NianticSpatial.Nsdk.MetaQuest
                 (
                     MeshingSubsystemDescriptors,
                     "LightshipMeshing"
+                );
+            }
+
+            // Create NSDK Device Mapping subsystem
+            if (settings.UseNsdkDeviceMapping)
+            {
+                _internalLoader.CreateSubsystem<XRDeviceMappingSubsystemDescriptor, XRDeviceMappingSubsystem>
+                (
+                    DeviceMappingSubsystemDescriptors,
+                    "NSDK-DeviceMapping"
                 );
             }
 

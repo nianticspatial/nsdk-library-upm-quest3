@@ -906,8 +906,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da3667ed6b72447feb498c3472da94bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _semanticSegmentationManager: {fileID: 0}
-  _semanticsOverlay: {fileID: 0}
+  _sceneSegmentationManager: {fileID: 0}
+  _sceneSegmentationOverlay: {fileID: 0}
   _channelDropdown: {fileID: 8267343126313634100}
 --- !u!1 &6203546050789573330
 GameObject:

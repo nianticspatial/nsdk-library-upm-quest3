@@ -1,6 +1,6 @@
 using System.Linq;
-using NianticSpatial.NSDK.AR.Semantics;
-using NianticSpatial.NSDK.AR.Subsystems.Semantics;
+using NianticSpatial.NSDK.AR.SceneSegmentation;
+using NianticSpatial.NSDK.AR.Subsystems.SceneSegmentation;
 using NianticSpatial.NSDK.AR.Utilities;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,7 +9,7 @@ using Utilities;
 
 namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 {
-    public sealed class SemanticsImageDisplay : MonoBehaviour
+    public sealed class SceneSegmentationImageDisplay : MonoBehaviour
     {
         /// <summary>
         /// The shader property ID for the display matrix.
@@ -17,7 +17,7 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
         private static readonly int s_displayMatrix = Shader.PropertyToID("_DisplayMatrix");
 
         [SerializeField]
-        private ARSemanticSegmentationManager _semanticSegmentationManager;
+        private ARSceneSegmentationManager _sceneSegmentationManager;
 
         [SerializeField]
         private RawImage _rawImage;
@@ -32,17 +32,17 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
         private Dropdown _channelDropdown;
 
         // The currently selected semantic channel
-        private SemanticsChannel _semanticChannel = SemanticsChannel.Sky;
+        private SceneSegmentationChannel _sceneSegmentationChannel = SceneSegmentationChannel.Sky;
 
         private void OnEnable()
         {
-            _semanticSegmentationManager.MetadataInitialized += OnSemanticsMetadataInitialized;
+            _sceneSegmentationManager.MetadataInitialized += OnSceneSegmentationMetadataInitialized;
             _channelDropdown.onValueChanged.AddListener(OnChanelDropdownValueChanged);
         }
 
         private void OnDisable()
         {
-            _semanticSegmentationManager.MetadataInitialized -= OnSemanticsMetadataInitialized;
+            _sceneSegmentationManager.MetadataInitialized -= OnSceneSegmentationMetadataInitialized;
             _channelDropdown.onValueChanged.RemoveListener(OnChanelDropdownValueChanged);
         }
 
@@ -62,7 +62,7 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
             };
 
             // Acquire the texture with the confidence values of the currently selected channel
-            var image = _semanticSegmentationManager.GetSemanticChannelTexture(_semanticChannel, out var displayMatrix, viewport);
+            var image = _sceneSegmentationManager.GetSceneSegmentationChannelTexture(_sceneSegmentationChannel, out var displayMatrix, viewport);
             if (image != null)
             {
                 // Update the texture and material of the RawImage component
@@ -71,7 +71,7 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
                 _rawImage.material.SetMatrix(s_displayMatrix, displayMatrix);
 
                 // Convert enum to string for display
-                string channelName = ARSemanticSegmentationManager.GetChannelNameFromEnum(_semanticChannel);
+                string channelName = ARSceneSegmentationManager.GetChannelNameFromEnum(_sceneSegmentationChannel);
 
                 // Log the image information
                 _imageInfoText.text = $"{channelName}" + $"\nWidth: {image.width}" + $"\nHeight: {image.height}" +
@@ -87,17 +87,17 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
         /// <summary>
         /// Callback for when the semantic metadata (e.g. channel list) becomes available.
         /// </summary>
-        private void OnSemanticsMetadataInitialized(ARSemanticSegmentationModelEventArgs args)
+        private void OnSceneSegmentationMetadataInitialized(ARSceneSegmentationModelEventArgs args)
         {
             // Initialize the channel names in the dropdown menu.
-            var channels = _semanticSegmentationManager.Channels;
+            var channels = _sceneSegmentationManager.Channels;
             // Convert channels to strings for UI display
-            var channelNames = channels.Select(ARSemanticSegmentationManager.GetChannelNameFromEnum).ToList();
+            var channelNames = channels.Select(ARSceneSegmentationManager.GetChannelNameFromEnum).ToList();
 
             // Display artificial ground by default.
             if (channels.Count > 3)
             {
-                _semanticChannel = channels[3];
+                _sceneSegmentationChannel = channels[3];
             }
             var channelName = channelNames[3];
 
@@ -117,10 +117,10 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
         {
             // Update the display channel from the dropdown value.
             var channelName = _channelDropdown.options[val].text;
-            var channel = _semanticSegmentationManager.GetChannelFromName(channelName);
+            var channel = _sceneSegmentationManager.GetChannelFromName(channelName);
             if (channel.HasValue)
             {
-                _semanticChannel = channel.Value;
+                _sceneSegmentationChannel = channel.Value;
             }
         }
     }

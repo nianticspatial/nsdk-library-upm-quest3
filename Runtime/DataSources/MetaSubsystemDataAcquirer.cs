@@ -82,10 +82,6 @@ namespace NianticSpatial.Nsdk.MetaQuest
         {
             depthIntrinsics = default;
 
-            // Depth is not available for apps developed with earlier versions of Unity.
-#if !UNITY_6000_0_OR_NEWER
-            return false;
-#endif
             // The usual way to get the intrinsics for the depth image would be to
             // call TryGetFrame() on the subsystem. In ARF's occlusion subsystem for
             // Meta, TryGetFrame() also fetches the depth texture from OpenXR.
@@ -112,11 +108,6 @@ namespace NianticSpatial.Nsdk.MetaQuest
             // Defaults
             confidenceCpuImage = new NsdkCpuImage { Planes = Array.Empty<NsdkCpuImagePlane>() };
             depthCpuImage = new NsdkCpuImage { Planes = Array.Empty<NsdkCpuImagePlane>() };
-
-            // Depth is not available for apps developed with earlier versions of Unity
-#if !UNITY_6000_0_OR_NEWER
-            return false;
-#endif
 
             // Release the previous image if it exists
             if (_environmentDepthCpuImage.valid)

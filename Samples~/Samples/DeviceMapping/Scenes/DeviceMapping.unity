@@ -537,7 +537,7 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1236378164}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &405784168
+--- !u!114 &405784170
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -546,14 +546,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 405784159}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 99a73d46f61f439b8915f2b79c407150, type: 3}
+  m_Script: {fileID: 11500000, guid: f26e53c4dbf24c93afe0edf7563960d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _mappingTargetFrameRate: 10
-  _mappingSplitterMaxDistanceMeters: 30
-  _mappingSplitterMaxDurationSeconds: 30
-  _mapUploadEnabled: 0
---- !u!114 &405784169
+  _mappingTargetFrameRate: 0
+  _mappingSplitterMaxDistanceMeters: 10
+  _mappingSplitterMaxDurationSeconds: 10
+--- !u!114 &405784171
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -562,24 +561,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 405784159}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64177fd34c058443c9f43ae59563ce2e, type: 3}
+  m_Script: {fileID: 11500000, guid: 0544cc554e1443d8a1d2b256464e569b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   <trackablesChanged>k__BackingField:
     m_PersistentCalls:
       m_Calls: []
-  _defaultAnchorGameobject: {fileID: 3771660788490516927, guid: 18139525c249347a1b3ccbc9754ec500,
-    type: 3}
-  _ContinuousLocalizationEnabled: 0
-  _InterpolationEnabled: 0
-  _TemporalFusionEnabled: 0
-  _JpegCompressionQuality: 50
-  _InitialServiceRequestIntervalSeconds: 1
-  _ContinuousServiceRequestIntervalSeconds: 5
-  _DiagnosticsEnabled: 0
-  _VpsUsageMode: 0
-  _VpsDebuggerEnabled: 0
-  _GpsCorrectionForContinuousLocalization: 0
+  _defaultAnchorGameObject: {fileID: 0}
+  _universalLocalizationEnabled: 0
+  _universalLocalizationRequestsPerSecond: 1
+  _vpsMapLocalizationEnabled: 0
+  _initialVpsRequestsPerSecond: 1
+  _continuousVpsRequestsPerSecond: 0.2
+  _geolocationSmoothingEnabled: 1
+  _deviceMapLocalizationEnabled: 1
+  _deviceMapLocalizationFramerate: 10
+  _vpsDebuggerEnabled: 0
 --- !u!1 &529277175
 GameObject:
   m_ObjectHideFlags: 0
@@ -1823,11 +1820,11 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4633865903929657343, guid: 4b46f645e0a0f49b0ab0b31575c0cbe9,
         type: 3}
       insertIndex: -1
-      addedObject: {fileID: 405784169}
+      addedObject: {fileID: 405784170}
     - targetCorrespondingSourceObject: {fileID: 4633865903929657343, guid: 4b46f645e0a0f49b0ab0b31575c0cbe9,
         type: 3}
       insertIndex: -1
-      addedObject: {fileID: 405784168}
+      addedObject: {fileID: 405784171}
   m_SourcePrefab: {fileID: 100100000, guid: 4b46f645e0a0f49b0ab0b31575c0cbe9, type: 3}
 --- !u!1 &1277253541
 GameObject:
@@ -2060,8 +2057,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9af0cd16d41d64ebaaa195a1954cf068, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _persistentAnchorManager: {fileID: 405784169}
-  _deviceMappingManager: {fileID: 405784168}
+  _vps2Manager: {fileID: 405784171}
   _loadFromFile: 1
 --- !u!114 &1285379879
 MonoBehaviour:
@@ -2070,12 +2066,12 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1285379877}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 61c2268b07fd04023b972e46343de044, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _deviceMappingManager: {fileID: 405784168}
+  _deviceMappingManager: {fileID: 405784170}
   _saveToFile: 1
 --- !u!114 &1285379880
 MonoBehaviour:
