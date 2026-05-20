@@ -99,8 +99,8 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 
         private IEnumerator ClearTrackingAndMappingState()
         {
-            // Both ARPersistentAnchorManager and
-            // need to be diabled before calling ClearDeviceMap()
+            // Both mapper and tracker
+            // need to be disabled before calling ClearDeviceMap()
 
             _mapper.ClearAllState();
             yield return null;
