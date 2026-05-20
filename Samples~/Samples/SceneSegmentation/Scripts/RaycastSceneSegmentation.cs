@@ -1,8 +1,8 @@
-// Copyright 2022-2026 Niantic Spatial.using System.Collections.Generic;
+// Copyright 2022-2026 Niantic Spatial.
 
 using System.Collections.Generic;
 using NianticSpatial.NSDK.AR;
-using NianticSpatial.NSDK.AR.Semantics;
+using NianticSpatial.NSDK.AR.SceneSegmentation;
 using NianticSpatial.NSDK.AR.Utilities;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,13 +17,13 @@ using UnityEngine.XR.Interaction.Toolkit;
 
 namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 {
-    public class RaycastSemantics : MonoBehaviour
+    public class RaycastSceneSegmentation : MonoBehaviour
     {
         [SerializeField]
-        private ARSemanticSegmentationManager _semanticSegmentationManager;
+        private ARSceneSegmentationManager _sceneSegmentationManager;
 
         [SerializeField]
-        private NsdkSemanticsOverlay _semanticsOverlay;
+        private NsdkSceneSegmentationOverlay _sceneSegmentationOverlay;
 
         [SerializeField]
         private XRRayInteractor _rayInteractor;
@@ -37,12 +37,12 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
         private void Update()
         {
             // Wait for the semantics overlay to be ready
-            if (!_semanticsOverlay.Intrinsics.HasValue)
+            if (!_sceneSegmentationOverlay.Intrinsics.HasValue)
             {
                 return;
             }
 
-            var intrinsics = _semanticsOverlay.Intrinsics.Value;
+            var intrinsics = _sceneSegmentationOverlay.Intrinsics.Value;
             var resolution = intrinsics.resolution;
             var imageParams = new XRCameraParams
             {
@@ -52,11 +52,11 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
             };
 
             // Pick image coordinates
-            var imageCoordinates = PickImageCoordinates(intrinsics, _semanticsOverlay.BackProjectionDistance);
+            var imageCoordinates = PickImageCoordinates(intrinsics, _sceneSegmentationOverlay.BackProjectionDistance);
 
             // Query for semantics classification at the image coordinates
             var channels =
-                _semanticSegmentationManager.GetChannelNamesAt(imageCoordinates.x, imageCoordinates.y, imageParams);
+                _sceneSegmentationManager.GetChannelNamesAt(imageCoordinates.x, imageCoordinates.y, imageParams);
 
             // Display results
             SetResultText(channels, imageCoordinates);

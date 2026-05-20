@@ -1,4 +1,4 @@
-Shader "Unlit/SemanticsDisplay"
+Shader "Unlit/SceneSegmentationDisplay"
 {
     Properties
     {

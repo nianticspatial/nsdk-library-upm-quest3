@@ -4,8 +4,10 @@ using System;
 using System.Collections;
 using System.IO;
 using NianticSpatial.NSDK.AR.Mapping;
-using NianticSpatial.NSDK.AR.PersistentAnchors;
+using NianticSpatial.NSDK.AR.VPS2;
+using NianticSpatial.NSDK.AR.XRSubsystems;
 using UnityEngine;
+using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
 namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
@@ -18,11 +20,10 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
     public class Tracker : MonoBehaviour
     {
         [SerializeField]
-        private ARPersistentAnchorManager _persistentAnchorManager;
+        private ARVps2Manager _vps2Manager;
 
-        [SerializeField]
-        private ARDeviceMappingManager _deviceMappingManager;
-        private ARPersistentAnchor _anchor;
+        private ARVps2Anchor _anchor;
+        private DeviceMapAccessController _deviceMapAccessController;
 
         //do you want to load from a file or not.
         public bool _loadFromFile = true;
@@ -75,18 +76,22 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 
         private void Start()
         {
-            _persistentAnchorManager.DeviceMappingLocalizationEnabled = true;
-            _persistentAnchorManager.CloudLocalizationEnabled = false;
-            _persistentAnchorManager.ContinuousLocalizationEnabled = true;
-            _persistentAnchorManager.TemporalFusionEnabled = true;
-            _persistentAnchorManager.TransformUpdateSmoothingEnabled = true;
-            _persistentAnchorManager.DeviceMappingLocalizationRequestIntervalSeconds = 0.1f;
-            StartCoroutine(_persistentAnchorManager.RestartSubsystemAsyncCoroutine());
+            _deviceMapAccessController = DeviceMapAccessController.Acquire();
+            _vps2Manager.DeviceMapLocalizationEnabled = true;
+            _vps2Manager.VpsMapLocalizationEnabled = false;
+            _vps2Manager.GeolocationSmoothingEnabled = true;
+            _vps2Manager.DeviceMapLocalizationFramerate = 10;
         }
 
-        private void OnArPersistentAnchorStateChanged(ARPersistentAnchorStateChangedEventArgs args)
+        private void OnDestroy()
         {
-            if (args.arPersistentAnchor.trackingState == TrackingState.Tracking)
+            _deviceMapAccessController.Release();
+            _deviceMapAccessController = null;
+        }
+
+        private void OnTrackablesChanged(ARTrackablesChangedEventArgs<ARVps2Anchor> args)
+        {
+            if (args.updated.Count > 0 && args.updated[0].trackingState == TrackingState.Tracking)
             {
                 _tracking?.Invoke(true);
             }
@@ -95,7 +100,7 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
         //tracking should remain on until you no
         public void StartTracking()
         {
-            _persistentAnchorManager.arPersistentAnchorStateChanged += OnArPersistentAnchorStateChanged;
+            _vps2Manager.trackablesChanged.AddListener(OnTrackablesChanged);
 
             if (_loadFromFile)
             {
@@ -110,20 +115,18 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 
         public void StopAndDestroyAnchor()
         {
-            _persistentAnchorManager.enabled = false;
-            if (_anchor)
-            {
-                _persistentAnchorManager.DestroyAnchor(_anchor);
-            }
+            _vps2Manager.trackablesChanged.RemoveListener(OnTrackablesChanged);
 
+            _vps2Manager.enabled = false;
+
+            _anchor = null;
             _mapData = null;
-            _persistentAnchorManager.arPersistentAnchorStateChanged -= OnArPersistentAnchorStateChanged;
         }
 
         public void ClearAllState()
         {
             StopAndDestroyAnchor();
-            _deviceMappingManager.DeviceMapAccessController.ClearDeviceMap();
+            _deviceMapAccessController.ClearDeviceMaps();
         }
 
         public void LoadMap(byte[] serializedDeviceMap)
@@ -137,42 +140,34 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
             while (_mapData == null || _mapData.Length == 0)
                 yield return new WaitForSeconds(1);
 
-            // Restart subsystems to ensure clean state
-            yield return StartCoroutine(_persistentAnchorManager.RestartSubsystemAsyncCoroutine());
-            yield return StartCoroutine(_deviceMappingManager.RestartModuleAsyncCoroutine());
+
+            // Replace any in-session store contents so the file is the single source of truth.
+            _deviceMapAccessController.ClearDeviceMaps();
 
             // Add the map data to the storage
-            if (!_deviceMappingManager.DeviceMapAccessController.AddMap(_mapData))
+            if (!_deviceMapAccessController.AddMap(_mapData))
             {
                 Debug.LogError("Tracker: Failed to add map data to storage");
                 yield break;
             }
 
             // Create root anchor from the map data
-            if (!_deviceMappingManager.CreateRootAnchor())
+            if (!_deviceMapAccessController.CreateRootAnchor(out var rootAnchorPayload))
             {
                 Debug.LogError("Tracker: Failed to create root anchor");
                 yield break;
             }
 
-            // Get the root anchor payload (base64 string)
-            string rootAnchorPayload = _deviceMappingManager.RootAnchorPayload;
-            if (string.IsNullOrEmpty(rootAnchorPayload))
-            {
-                Debug.LogError("Tracker: Root anchor payload is null or empty");
-                yield break;
-            }
-
-            _persistentAnchorManager.enabled = false;
+            _vps2Manager.enabled = false;
 
             // start tracking after stop tracking needs "some" time in between...
             yield return null;
 
-            _persistentAnchorManager.enabled = true;
+            _vps2Manager.enabled = true;
 
             // Set up a new tracking with a new anchor using the base64 string payload
-            _persistentAnchorManager.TryTrackAnchor(
-                new ARPersistentAnchorPayload(rootAnchorPayload),
+            _vps2Manager.TryTrackAnchor(
+                rootAnchorPayload,
                 out _anchor);
         }
 

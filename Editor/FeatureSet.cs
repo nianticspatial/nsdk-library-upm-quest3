@@ -127,7 +127,7 @@ namespace NianticSpatial.Nsdk.MetaQuest.Editor
             // Add the NSDK semantics overlay to the always included shaders
             AddAlwaysIncludedShader(FindShaderAsset("UnpackDepth"));
             AddAlwaysIncludedShader(FindShaderAsset("OcclusionMeshStereo"));
-            AddAlwaysIncludedShader(FindShaderAsset("LightshipSemanticsOverlay", local: false));
+            AddAlwaysIncludedShader(FindShaderAsset("LightshipSceneSegmentationOverlay", local: false));
         }
 
         private static void AddAlwaysIncludedShader(Shader shader)

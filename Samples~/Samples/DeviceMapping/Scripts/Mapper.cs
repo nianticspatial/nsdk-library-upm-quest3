@@ -28,8 +28,7 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
             _deviceMappingManager.MappingSplitterMaxDistanceMeters = 10.0f;
             _deviceMappingManager.MappingSplitterMaxDurationSeconds = 1000.0f;
 
-            //update manager to use new settings.
-            StartCoroutine(_deviceMappingManager.RestartModuleAsyncCoroutine());
+            _deviceMappingManager.enabled = true;
         }
 
         private Coroutine currentCo;
@@ -37,18 +36,18 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 
         public void RunMappingFor(float seconds)
         {
-            _deviceMappingManager.DeviceMapFinalized += OnDeviceMapFinalized;
+            _deviceMappingManager.MapFinalized += OnDeviceMapFinalized;
             currentCo = StartCoroutine(RunMapping(seconds));
         }
 
         public bool GetMap(out byte[] mapData)
         {
-            return _deviceMappingManager.GetMapData(out mapData);
+            return _deviceMappingManager.TryGetMapData(out mapData);
         }
 
         private void OnDestroy()
         {
-            _deviceMappingManager.DeviceMapFinalized -= OnDeviceMapFinalized;
+            _deviceMappingManager.MapFinalized -= OnDeviceMapFinalized;
         }
 
         //scanning is just on a timer to make some of the UX eaiser
@@ -76,7 +75,7 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
             if (_mappingInProgress)
             {
                 StopCoroutine(currentCo);
-                _deviceMappingManager.DeviceMapFinalized -= OnDeviceMapFinalized;
+                _deviceMappingManager.MapFinalized -= OnDeviceMapFinalized;
                 _deviceMappingManager.StopMapping();
                 _mappingInProgress = false;
             }
@@ -87,25 +86,35 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
         {
             StopMapping();
             _deviceMappingManager.enabled = false;
-            _deviceMappingManager.DeviceMapAccessController.ClearDeviceMap();
+            _deviceMappingManager.ClearMap();
         }
 
         private void OnDeviceMapFinalized(byte[] mapData)
         {
-            _deviceMappingManager.DeviceMapFinalized -= OnDeviceMapFinalized;
+            _deviceMappingManager.MapFinalized -= OnDeviceMapFinalized;
 
             bool success = false;
 
-            //if a map was created save it to a file
-            if (mapData != null && mapData.Length > 0)
+            byte[] bytesToSave = null;
+            if (_deviceMappingManager.TryGetMapData(out var fullMap) &&
+                fullMap != null &&
+                fullMap.Length > 0)
+            {
+                bytesToSave = fullMap;
+            }
+            else if (mapData != null && mapData.Length > 0)
+            {
+                bytesToSave = mapData;
+            }
+
+            if (bytesToSave != null && bytesToSave.Length > 0)
             {
                 success = true;
                 if (_saveToFile == true)
                 {
-                    // map update. save as a new map to the file system
                     var fileName = OnDevicePersistence.k_mapFileName;
                     var path = Path.Combine(Application.persistentDataPath, fileName);
-                    File.WriteAllBytes(path, mapData);
+                    File.WriteAllBytes(path, bytesToSave);
                 }
             }
 

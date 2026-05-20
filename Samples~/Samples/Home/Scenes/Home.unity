@@ -267,9 +267,9 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Welcome to the Lightship examples for Meta Quest! \n\n\nSelect the Scenes
-    tab to reveal the samples selection menu. When running a sample, use the interface
-    within the Settings tab to tweak the configuration when available."
+  m_Text: "Welcome to the Niantic Spatial Samples for Meta Quest! \n\n\nSelect the
+    Scenes tab to reveal the samples selection menu. When running a sample, use the
+    interface within the Settings tab to tweak the configuration when available."
 --- !u!222 &597907626
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -490,6 +490,11 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8370174386758186057, guid: 6f115ed8f5ed346e0b18b267e3082645,
+        type: 3}
+      propertyPath: m_PresetInfoIsWorld
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8443121851903171926, guid: 6f115ed8f5ed346e0b18b267e3082645,
         type: 3}
       propertyPath: m_AnchorMax.y
@@ -592,7 +597,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 679629e67cf1f41c4a257a30cb6d96ff, type: 3}
+  m_Texture: {fileID: 2800000, guid: 25127b866a0cb4184b6fecdea36b2854, type: 3}
   m_UVRect:
     serializedVersion: 2
     x: 0

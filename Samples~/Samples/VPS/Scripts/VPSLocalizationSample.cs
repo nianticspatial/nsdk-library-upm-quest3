@@ -2,15 +2,18 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using Niantic.Lightship.AR.Protobuf;
 using NianticSpatial.NSDK.AR;
 using NianticSpatial.NSDK.AR.Loader;
 using NianticSpatial.NSDK.AR.LocationAR;
-using NianticSpatial.NSDK.AR.PersistentAnchors;
+using NianticSpatial.NSDK.AR.VPS2;
 using NianticSpatial.NSDK.AR.XRSubsystems;
 using UnityEngine;
 using UnityEngine.UI;
-
+using UnityEngine.XR.ARFoundation;
 using Input = NianticSpatial.NSDK.AR.Input;
+using NetworkRequestStatus = Niantic.Lightship.AR.Protobuf.NetworkRequestStatus;
+using TrackingState = UnityEngine.XR.ARSubsystems.TrackingState;
 
 namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 {
@@ -44,13 +47,15 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
         private void OnEnable()
         {
             _localizeButton.onClick.AddListener(LocalizeButton_OnClick);
-            _arLocationManager.locationTrackingStateChanged += OnLocationTrackingStateChanged;
+            _arLocationManager.trackablesChanged.AddListener(OnAnchorChanged);
+
         }
 
         private void OnDisable()
         {
             _localizeButton.onClick.RemoveListener(LocalizeButton_OnClick);
-            _arLocationManager.locationTrackingStateChanged -= OnLocationTrackingStateChanged;
+            _arLocationManager.trackablesChanged.RemoveListener(OnAnchorChanged);
+
         }
 
         private void Start()
@@ -93,13 +98,13 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
 
             if (_arLocationManager.subsystem != null)
             {
-                _arLocationManager.subsystem.debugInfoProvided += OnDebugInfoProvided;
+                _arLocationManager.DebuggerDataReceived += OnDebugInfoProvided;
             }
             else
             {
-                Debug.LogError("No XRPersistentAnchorSubsystem found.");
+                Debug.LogError("No XRVps2Subsystem found.");
                 _debugDisplayText.text =
-                    "Error: No XRPersistentAnchorSubsystem found.";
+                    "Error: No XRVps2Subsystem found.";
             }
         }
 
@@ -107,7 +112,7 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
         {
             if (_arLocationManager.subsystem != null)
             {
-                _arLocationManager.subsystem.debugInfoProvided -= OnDebugInfoProvided;
+                _arLocationManager.DebuggerDataReceived -= OnDebugInfoProvided;
             }
         }
 
@@ -164,31 +169,35 @@ namespace NianticSpatial.Nsdk.MetaQuest.InternalSamples
                 var currentIndex = _arLocationDropdown.value;
                 var arLocation = _arLocationsDropdownItems[currentIndex];
                 _arLocationManager.SetARLocations(arLocation);
-                _arLocationManager.StartTracking();
+                _arLocationManager.StartARLocationTracking();
                 _localizationStatus = true;
             }
             else
             {
-                _arLocationManager.StopTracking();
+                _arLocationManager.StopARLocationTracking();
                 _localizationStatus = false;
             }
         }
 
-        private void OnLocationTrackingStateChanged(ARLocationTrackedEventArgs args)
+        private void OnAnchorChanged(ARTrackablesChangedEventArgs<ARVps2Anchor> changes)
         {
-            args.ARLocation.gameObject.SetActive(args.Tracking);
-            UpdateStatusText(
-                $"{(args.Tracking ? "Tracking Success" : $"Tracking Failure (reason: {args.TrackingStateReason})")}");
+            foreach (var anchor in changes.updated)
+            {
+                if (_arLocationManager.AnchorToARLocationMap.TryGetValue(anchor, out var arLocation))
+                {
+                    arLocation.gameObject.SetActive(anchor.trackingState == TrackingState.Tracking);
+                    UpdateStatusText(
+                        $"{(anchor.trackingState == TrackingState.Tracking ? "Tracking Success" : $"Tracking Failure (reason: {anchor.trackingState})")}");
+                }
+            }
         }
 
-        private void OnDebugInfoProvided(XRPersistentAnchorDebugInfo info)
+        private void OnDebugInfoProvided(VpsDebuggerDataEvent info)
         {
-            var errors = info.networkStatusArray.Where(s => s.Status == RequestStatus.Failed).Select(s => s.Error)
-                .ToArray();
-            if (errors.Length > 0)
+            if (info.NetworkRequestState?.Status == NetworkRequestStatus.Failed)
             {
-                _debugDisplayText.text = "Network errors: " + string.Join(",", errors) +
-                    "\nPlease ensure you are connected to WIFI and have set a valid API key in NSDK Settings.";
+                _debugDisplayText.text = "Network error: " + info.NetworkRequestState +
+                    "\nPlease ensure you are connected to WIFI and successfully logged in with a Niantic Spatial account. .";
             }
         }
     }
