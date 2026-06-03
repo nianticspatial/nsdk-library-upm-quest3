@@ -15,6 +15,7 @@ using UnityEngine.XR.ARSubsystems;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.OpenXR;
 using UnityEngine.XR.OpenXR.Features;
+using UnityEngine.XR.OpenXR.NativeTypes;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -93,31 +94,88 @@ namespace NianticSpatial.Nsdk.MetaQuest
         protected override IntPtr HookGetInstanceProcAddr(IntPtr func) =>
             NativeApi.NSDK_Unity_OpenXR_Passthrough_HookGetInstanceProcAddr(func);
 
+        // True when the camera permission(s) have been granted (either pre-cached or
+        // via the permission dialog). Set in OnSubsystemCreate's callback.
+        private bool _cameraPermissionGranted;
+
+        // True once we've observed the OpenXR session transition into the FOCUSED
+        // state, i.e. the app process is in the foreground and Android's Camera2 API
+        // will accept openCamera() calls.
+        private bool _sessionFocused;
+
+        // True once CreateSubsystem has been called. Used to prevent re-creation when
+        // the session bounces in and out of FOCUSED.
+        private bool _cameraSubsystemCreated;
+
         /// <inheritdoc />
         protected override void OnSubsystemCreate()
         {
-            // The initialization of the camera subsystem must be delayed until the camera
-            // permission is granted. We create a weak reference to prevent the closure
-            // from capturing the feature instance, in case the permission dialog never
-            // completes.
+            // The initialization of the camera subsystem must be delayed until BOTH:
+            //   (1) the camera permission is granted, AND
+            //   (2) the OpenXR session has reached the FOCUSED state, i.e. the app
+            //       is in the foreground. Without (2), Android's Camera2 API rejects
+            //       openCamera() with "cannot open camera from background" because
+            //       OnSubsystemCreate fires during xrCreateInstance, before the app
+            //       has gained focus. The original permission-only delay only worked
+            //       on first launch (where the permission dialog forced the app to
+            //       wait); on subsequent launches the permission is pre-granted and
+            //       the camera open fires too early.
+            //
+            // We create a weak reference to prevent the closure from capturing the
+            // feature instance, in case the permission dialog never completes.
             var featureRef = new WeakReference<NsdkARCameraFeature>(this);
 
             // Verify camera permissions
             CameraPermissionUtils.AskCameraPermission(granted =>
             {
-                if (granted)
+                if (granted && featureRef.TryGetTarget(out NsdkARCameraFeature feature))
                 {
-                    if (featureRef.TryGetTarget(out NsdkARCameraFeature feature))
-                    {
-                        feature.CreateSubsystem<XRCameraSubsystemDescriptor, XRCameraSubsystem>(
-                            s_cameraDescriptors, NsdkMetaOpenXRCameraSubsystem.SubsystemId);
-                    }
+                    feature._cameraPermissionGranted = true;
+                    feature.TryCreateCameraSubsystem();
                 }
             });
         }
 
         /// <inheritdoc />
-        protected override void OnSubsystemDestroy() => DestroySubsystem<XRCameraSubsystem>();
+        protected override void OnSessionStateChange(int oldState, int newState)
+        {
+            base.OnSessionStateChange(oldState, newState);
+            if ((XrSessionState)newState == XrSessionState.Focused)
+            {
+                _sessionFocused = true;
+                TryCreateCameraSubsystem();
+            }
+        }
+
+        /// <summary>
+        /// Creates the camera subsystem once both prerequisites are satisfied:
+        /// permission granted AND the OpenXR session is FOCUSED. Safe to call
+        /// multiple times; subsequent calls are no-ops once the subsystem is created.
+        /// </summary>
+        private void TryCreateCameraSubsystem()
+        {
+            if (_cameraSubsystemCreated)
+            {
+                return;
+            }
+            if (!_cameraPermissionGranted || !_sessionFocused)
+            {
+                return;
+            }
+
+            CreateSubsystem<XRCameraSubsystemDescriptor, XRCameraSubsystem>(
+                s_cameraDescriptors, NsdkMetaOpenXRCameraSubsystem.SubsystemId);
+            _cameraSubsystemCreated = true;
+        }
+
+        /// <inheritdoc />
+        protected override void OnSubsystemDestroy()
+        {
+            DestroySubsystem<XRCameraSubsystem>();
+            _cameraSubsystemCreated = false;
+            _cameraPermissionGranted = false;
+            _sessionFocused = false;
+        }
 
         private static class NativeApi
         {
